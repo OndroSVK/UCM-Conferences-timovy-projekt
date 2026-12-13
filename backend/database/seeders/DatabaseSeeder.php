@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Modules\AnsDatabase\Actions\ImportAnsData;
 use App\Modules\Auth\Models\User;
 use App\Modules\Auth\Models\UserRole;
 use App\Modules\Conferences\Models\Conference;
@@ -23,12 +24,26 @@ use Illuminate\Http\UploadedFile;
  * account for every role and fictional participants. No real people (4.7).
  * Passwords of all accounts: config('conferences.seed_password') — local use only.
  * Sample fees 180 / 120 / 90 EUR are test values (O38).
+ * When the ANS tables from database/sql/initDB.sql hold data, they are imported instead.
  */
 class DatabaseSeeder extends Seeder
 {
     public function run(ConferenceContext $context): void
     {
         $password = (string) config('conferences.seed_password');
+
+        // The team's ANS database (initDB.sql) is loaded: its mock data replace the demo data.
+        if (ImportAnsData::available()) {
+            $result = app(ImportAnsData::class)->handle();
+
+            $this->command?->info("Imported from the ANS database: {$result['conferences']} conference(s), {$result['users']} user(s), {$result['registrations']} registration(s).");
+            foreach ($result['notes'] as $note) {
+                $this->command?->warn($note);
+            }
+            $this->command?->info("Log in with the ANS e-mails (e.g. jana.novakova@example.com = superadmin) and the password {$password}.");
+
+            return;
+        }
 
         $ans27 = $this->conference($context, 2027, now()->addMonths(8));
         $ans28 = $this->conference($context, 2028, now()->addMonths(20));

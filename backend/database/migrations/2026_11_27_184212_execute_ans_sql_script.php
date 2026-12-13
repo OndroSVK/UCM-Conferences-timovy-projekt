@@ -1,36 +1,29 @@
-
 <?php
 
+use App\Modules\AnsDatabase\Support\AnsSqlScript;
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\File;
 
+/*
+ * ANS tables and mock data from database/sql/initDB.sql (the file is kept as the team wrote it).
+ * The Laravel side (statement splitting, constraint names, name clash) is in AnsSqlScript.
+ * The application reads these data through AnsDatabase\Actions\ImportAnsData (db:seed, ans:import).
+ */
 return new class extends Migration
 {
     public function up(): void
     {
-        $sqlFile = database_path('sql/initDB.sql');
+        $script = app(AnsSqlScript::class);
 
-        if (!File::exists($sqlFile)) {
-            throw new RuntimeException(
-                "SQL súbor neexistuje: {$sqlFile}"
-            );
+        // The script is MariaDB SQL; the test suite runs on SQLite (phpunit.xml).
+        if (! $script->supportsConnection()) {
+            return;
         }
 
-        $sql = File::get($sqlFile);
-
-        // Odstránenie UTF-8 BOM
-        $sql = preg_replace('/^\xEF\xBB\xBF/', '', $sql);
-
-        // Odstránenie Windows BOM, ak sa objaví ako znak
-        $sql = preg_replace('/^\x{FEFF}/u', '', $sql);
-
-        DB::unprepared($sql);
+        $script->run();
     }
 
     public function down(): void
     {
-        // SQL skript sa automaticky nevracia späť.
-        // Prípadný rollback treba definovať samostatne.
+        // The script is not rolled back automatically; migrate:fresh drops all tables.
     }
 };

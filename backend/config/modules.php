@@ -18,5 +18,6 @@ return [
         'Notifications' => true,
         'Deadlines' => false, // full version (M10)
         'Reporting' => true,
+        'AnsDatabase' => true, // bridge to database/sql/initDB.sql (temporary)
     ],
 ];

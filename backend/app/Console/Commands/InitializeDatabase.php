@@ -2,31 +2,32 @@
 
 namespace App\Console\Commands;
 
+use App\Modules\AnsDatabase\Support\AnsSqlScript;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\File;
 
+/** Runs database/sql/initDB.sql again (ANS tables + mock data). The migration does it once. */
 class InitializeDatabase extends Command
 {
     protected $signature = 'ans:init';
 
-    protected $description = 'Inicializácia databázy ANS';
+    protected $description = 'Run database/sql/initDB.sql (ANS tables and mock data) on the MariaDB connection';
 
-    public function handle()
+    public function handle(AnsSqlScript $script): int
     {
-        $sqlFile = database_path('database/initDB.sql');
+        if (! $script->supportsConnection()) {
+            $this->error('initDB.sql needs a MariaDB/MySQL connection (DB_CONNECTION=mariadb).');
 
-        if (!File::exists($sqlFile)) {
-            $this->error('SQL súbor neexistuje!');
-            return Command::FAILURE;
+            return self::FAILURE;
         }
 
-        $sql = File::get($sqlFile);
+        $result = $script->run();
 
-        DB::unprepared($sql);
+        $this->info("ANS database initialized ({$result['executed']} statements).");
+        if ($result['skipped_tables'] !== []) {
+            $this->warn('Skipped, the name is used by a Laravel table: '.implode(', ', $result['skipped_tables']));
+        }
+        $this->line('Load the data into the application with: php artisan ans:import');
 
-        $this->info('Databáza ANS bola inicializovaná.');
-
-        return Command::SUCCESS;
+        return self::SUCCESS;
     }
 }

@@ -200,6 +200,8 @@ Kapitoly 1–11 opisujú statický prototyp. Serverová verzia v priečinku `bac
 
 Jedno okno pre všetkých na `/login`. Účastník skončí vo svojom účte, pracovník v administrácii a kto má obe roly, vyberie si. Po 3 nesprávnych heslách je prihlásenie na 5 minút zablokované (pracovná hodnota, BO2). Zabudnuté heslo obnovíte odkazom *Forgot your password?*.
 
+Pri vývoji s tímovou databázou (od 13. 12. 2026) sú testovacie účty osoby z mock dát, napr. `jana.novakova@example.com` (superadministrátor), `martin.kovac@example.com` (organizátor), `petra.horvathova@example.com` (programový výbor) a `eva.polakova@example.com` (účastník). Heslo nastavuje vývojár (`SEED_USER_PASSWORD`, predvolene `password`); zoznam je v [manuáli databázy](prepojenie-databazy.md).
+
 **Organizátor**
 
 Vidí iba konferencie, ku ktorým ho priradil superadministrátor, a prepína ich v ľavom paneli. V detaile registrácie organizátor s poverením na platby zaeviduje úhradu (suma, dátum, poznámka) alebo udelí oslobodenie od poplatku. Úhradu nájde podľa variabilného symbolu. Čiastočná úhrada ukáže zostatok. Preplatok sa iba zobrazí ako upozornenie; vrátenie peňazí prebieha mimo systému. Organizátor tiež potvrdí alebo zruší registráciu a stiahne export XLSX/CSV.
