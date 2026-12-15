@@ -91,7 +91,8 @@ backend/
 │   │   ├── Invoicing/              # M8
 │   │   ├── Notifications/          # M9
 │   │   ├── Deadlines/              # M10 — v prototype prázdny, plná verzia
-│   │   └── Reporting/              # M11 — exporty (UI adminu tu nie je)
+│   │   ├── Reporting/              # M11 — exporty (UI adminu tu nie je)
+│   │   └── AnsDatabase/            # dočasný most na tímovú databázu initDB.sql (BO20)
 │   └── Shared/                     # spoločné jadro, žiadna doménová logika modulov
 │       ├── Conference/             # ConferenceContext, BelongsToConference, ConferenceScope
 │       ├── Money/                  # Money value object
@@ -321,6 +322,20 @@ V prototype sa **nerobí** (plná verzia: pripomienky 7 a 1 deň vopred, blokova
 
 Admin panel (Filament) sa pripojí po pushi (BR6) a bude volať tieto Actions.
 
+### `AnsDatabase` — dočasný most na tímovú databázu (BO20)
+
+Tímová schéma `database/sql/initDB.sql` (tabuľky `person`, `user_accounts`, `role`, `user_role`, `conference`, `edition`, `registration_categories`, `registration`…) sa **nemení**. Aplikácia ďalej pracuje so svojimi tabuľkami a mock dáta z ANS tabuliek do nich prenesie.
+
+| Súčasť | Čo robí |
+|---|---|
+| `Support/AnsSqlScript.php` | Spustí `initDB.sql` po jednom príkaze (chyba sa neprehltne), s vypnutou kontrolou cudzích kľúčov, s názvami obmedzení s predponou tabuľky (`fk_parent_1` je v súbore viackrát, MariaDB vyžaduje jedinečné názvy) a bez tabuľky, ktorej názov už používa Laravel (`submission_versions`). Na SQLite (testy) sa nespúšťa |
+| `Actions/ImportAnsData.php` | `edition` + `conference` → `conferences` (subdoména `ans<rok>`), `registration_categories` → `participation_categories`, aktívne `user_accounts` + `person` → `users` + `participant_profiles`, `role`/`user_role` → `user_roles` / `conference_user`, `registration` → `registrations` cez `CreateRegistration` a stav cez `ChangeStatus`. Opakovateľné bez duplicít |
+
+- Hodnoty, ktoré ANS schéma nemá, sú testovacie: ceny 180/120/90 EUR ako v demo seede, testovací IBAN, fakturačná adresa „—“, termíny z tabuľky `deadline`, inak odvodené od začiatku ročníka (registrácia −1 mesiac, platba −2 týždne, príspevok −2 mesiace).
+- Heslá `MOCK_HASH_*` nie sú hashe; účty dostanú heslo zo `SEED_USER_PASSWORD`. Skutočný bcrypt/argon hash sa prevezme.
+- Roly `Reviewer` a `Economist` sa nepreberajú, lebo v prototype nemajú oprávnenia (účet by skončil v prázdnom admine). Organizátor a programový výbor dostanú rolu vo všetkých importovaných konferenciách.
+- Príkazy: `ans:init` (znova spustí skript), `ans:import` (prenesie dáta). `db:seed` pri naplnených ANS tabuľkách importuje ANS dáta namiesto demo dát.
+
 ---
 
 ## 7. Stavový model (kódy v angličtine)
@@ -480,12 +495,13 @@ Odporúčané poradie: `Shared` → `Conferences` → `Auth` → `Workflow` → 
 | BO11 | **Adresa backendu**: main page na `ans2027.ucm.sk` je statická od IT (R22, R23), ale registrácia a `ResolveConferenceFromHost` potrebujú backend na tej istej subdoméne | Implementované podľa subdomény (`/register` na `ansRRRR.<doména>`); s IT dohodnúť proxy alebo samostatnú adresu a spoločnú doménu session cookie (`SESSION_DOMAIN`) | Tím s IT | Pred nasadením |
 | BO12 | **Jazyk a polia formulára**: backend.md R10 chce web v angličtine, `AGENTS.md` slovenské texty a objednávateľ SK/EN; frontendový prototyp má navyše stravovanie a krajinu, nemá tituly ani odvetvie | Backend: texty v `lang/en`, polia podľa sekcie M3; stravovanie nezavedené (O39) | Tím | Pred odovzdaním |
 | BO13 | VS pri dvoch konferenciách v jednom roku: `RR` + poradie v rámci konferencie by dalo rovnaké symboly | Implementovaný spoločný číselný rad pre rovnaké `RR` (`variable_symbol_sequences`) | A s BO1 | S BO1 |
-| BO14 | Overiť na MariaDB a v Dockeri: migrácie, zámky, front `queue:work`, Mailpit | Pripravené 15. 11. 2026: postup v [prepojenie-databazy.md](prepojenie-databazy.md), kontrola `php artisan conferences:db-check` (vrátane zámkov cez druhé spojenie), skript `database/mariadb/create-database.sql`. Samotné overenie na MariaDB ešte neprebehlo | A, M12 | Po dodaní prostredia |
+| BO14 | Overiť na MariaDB a v Dockeri: migrácie, zámky, front `queue:work`, Mailpit | Pripravené 15. 11. 2026: postup v [prepojenie-databazy.md](prepojenie-databazy.md), kontrola `php artisan conferences:db-check` (vrátane zámkov cez druhé spojenie), skript `database/mariadb/create-database.sql`. 13. 12. 2026 na MariaDB 11.8.10 overené migrácie, seed, `db-check` vrátane zámkov a prihlásenie (sekcia 15.0a); opravená dĺžka `status_history.subject_type`. Neoverené: Pest sada na MariaDB, Docker, `queue:work`, Mailpit | A, M12 | Po dodaní prostredia |
 | BO15 | Potvrdiť náhradu `spatie/laravel-permission` vlastnou maticou a Filamentu Blade obrazovkami (sekcia 2) | Implementované; dôvod: roly viazané na konferenciu (BR8) a jednotný vzhľad s prototypom | Tím | Pred obhajobou |
 | BO16 | Čiastočná úhrada: posielať e-mail? Sekcia 0 hovorí „čiastočnej s e-mailom“, udalosti v sekcii 8 e-mail neuvádzajú | Implementované podľa US-12: e-mail a faktúra až pri `paid` | Tím | Pred odovzdaním |
 | BO17 | E-mail o úhrade pri zlyhaní faktúry | Implementované: e-mail sa pošle bez prílohy (`InvoiceIssueFailed`) | A, C | — |
 | BO18 | Fee waiver po zaevidovanej úhrade | Implementované: odmietne sa (vrátenie je plná verzia) | A | — |
 | BO19 | Admin čítanie zoznamov a detailov nebolo v zozname features | Doplnené read-only Actions v `Reporting` (`ListConferenceRegistrations`, `GetRegistrationForStaff`, `ListConferenceSubmissions`), vlastník C | C | — |
+| BO20 | **Dve schémy**: tímová `initDB.sql` (27. 11. 2026) a migrácie modulov opisujú tie isté údaje inak (osoba/účet, konferencia/ročník, chýbajú ceny, VS, fakturácia, `conference_id`; navyše spoluautori a program) | Dočasne most `AnsDatabase` (sekcia 6): ANS tabuľky sa nemenia, ich dáta sa importujú. Rozhodnúť o jednej schéme | Tím | Pred ďalšími zmenami dát |
 
 ### 14.2 Z hlavnej dokumentácie (dotýkajú sa backendu)
 
@@ -522,6 +538,13 @@ Používateľ po revízii [analýzy integrácie](prepojenie-frontendu-backendu.m
 - Funkčné UI nenačítava `app.js`, vzorové dáta ani IndexedDB editor. Statický prototyp v koreni a GitHub Pages zostávajú oddeleným návrhovým podkladom. EN texty ostávajú v `lang/en`; SK/EN a polia nad backendový kontrakt zostávajú v širšom rozsahu/otázkach.
 - Overenie: PHP 8.5.4, izolovaná SQLite; **271 testov, 662 assertions úspešne**, kompilácia Blade, kontrola syntaxe JS. Safari: kroky/súhrn registrácie, skutočný login, dashboard dvoch konferencií a detail platby/PDF. Mobil, MariaDB, Docker, Mailpit/DB worker a nasadenie neboli v tomto kroku overené; BO11/BO14 zostávajú otvorené.
 
+## 15.0a Prepojenie s tímovou databázou initDB.sql (13. 12. 2026)
+
+- Modul `AnsDatabase` (sekcia 6, BO20); migrácia `execute_ans_sql_script` a príkaz `ans:init` idú cez `AnsSqlScript`. Pôvodný príkaz hľadal súbor v nesprávnej ceste a migrácia by na SQLite zhodila celú testovaciu sadu.
+- Overenie na **MariaDB 11.8.10** (lokálny server, 13. 12. 2026): pôvodný `initDB.sql` spustený priamo padá (`errno 121`, duplicitné `fk_parent_1`); cez `AnsSqlScript` prejde. `migrate:fresh --seed` importuje 1 konferenciu, 12 účtov, 8 registrácií; `ans:init` + `ans:import` znova bez duplicít; `conferences:db-check` prešiel celý vrátane zámkov; prihlásenie superadmina, organizátora, výboru (admin) a účastníka (portál) funguje.
+- **Opravená chyba z 11. 11. 2026 viditeľná až na MariaDB:** `status_history.subject_type` má 40 znakov, ukladal sa doň názov triedy (`App\Modules\Registration\Models\Registration`, 44 znakov), takže každá registrácia na MariaDB zlyhala. Moduly Registration a Submissions registrujú krátke aliasy `registration` / `submission` (`Relation::morphMap`), test `tests/Modules/Workflow/StatusHistorySubjectTypeTest.php`.
+- Pest: PHP 8.5.13, SQLite; **281 testov, 709 assertions úspešne**. Pest sada na MariaDB (sekcia 5 manuálu) ani Docker, fronta a Mailpit overené neboli (BO14).
+
 ## 15. Stav implementácie (11. 11. 2026)
 
 ### 15.1 Čo je hotové
@@ -553,7 +576,7 @@ Používateľ po revízii [analýzy integrácie](prepojenie-frontendu-backendu.m
 | Cesta | Obsah |
 |---|---|
 | `app/Http/Controllers` | Preklad HTTP na Actions, bez obchodnej logiky |
-| `app/Console/Commands` | Príkazy `conferences:*`; volajú iba Actions |
+| `app/Console/Commands` | Príkazy `conferences:*` a `ans:*`; volajú iba Actions |
 | `app/Http/Middleware` | Kontext konferencie: subdoména (`conference.host`), vlastník (`conference.owner`), admin (`conference.admin`) |
 | `resources/views` | Blade obrazovky; `public/styles.css` je kópia štýlov statického prototypu, `public/backend.css` doplnky |
 | `lang/en` | Všetky texty pre používateľa (O33) |

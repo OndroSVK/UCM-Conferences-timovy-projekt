@@ -78,7 +78,18 @@ php artisan migrate:fresh --seed
 php artisan serve
 ```
 
-Otvor `http://localhost:8000/login` a prihlás sa ako `organizer@example.test` (heslo je hodnota `SEED_USER_PASSWORD`, predvolene `password`). Mali by sa zobraziť registrácie. Stránka konferencie je na `http://ans2027.localhost:8000`.
+Migrácia `execute_ans_sql_script` na MariaDB vytvorí aj tímové ANS tabuľky z `backend/database/sql/initDB.sql` s mock dátami. Seed ich potom prenesie do tabuliek aplikácie (modul `AnsDatabase`, [backend.md](backend.md) sekcia 6) a demo dáta sa nevytvoria. Prihlasovacie účty sú e-maily z tabuľky `person`, heslo je hodnota `SEED_USER_PASSWORD` (predvolene `password`):
+
+| Účet | Rola v aplikácii |
+|---|---|
+| `jana.novakova@example.com` | superadmin |
+| `martin.kovac@example.com` | organizátor ANS 2027 |
+| `petra.horvathova@example.com` | programový výbor ANS 2027 |
+| `eva.polakova@example.com` a ďalší z tabuľky `registration` | účastník s registráciou |
+
+Otvor `http://localhost:8000/login` a prihlás sa ako organizátor; mali by sa zobraziť registrácie. Stránka konferencie je na `http://ans2027.localhost:8000`. Bez ANS tabuliek (napr. SQLite) seed vytvorí demo účty `*@example.test` (napr. `organizer@example.test`).
+
+Po zmene `initDB.sql` stačí `php artisan ans:init` (znova spustí skript) a `php artisan ans:import` (prenesie nové záznamy; existujúce sa nezdvojujú).
 
 **Krok 6 — fronta.** Ak je v `.env` `QUEUE_CONNECTION=database`, e-maily a faktúry sa spracujú až po spustení `php artisan queue:work`. Zaeviduj plnú úhradu v admine a over, že po spracovaní fronty vznikla faktúra a pribudol záznam v tabuľke `email_log`.
 
@@ -135,6 +146,7 @@ Modul je priečinok `backend/app/Modules/<Modul>`; migrácie sú v jeho `Databas
 | Payments | `payments` |
 | Invoicing | `invoices`, `invoice_number_sequences` |
 | Notifications | `email_log` |
+| — (`backend/database/sql/initDB.sql`, tímová schéma) | `person`, `user_accounts`, `role`, `user_role`, `conference`, `edition`, `deadline`, `registration_categories`, `registration`, `submission`, `submission_authors`, `submission_reviews`, `decision`, `program_items`, `program_presenters`. Aplikácia ich iba číta (import `AnsDatabase`, BO20). `submission_versions` zo skriptu sa nevytvorí, lebo názov má tabuľka modulu Submissions |
 
 Sumy sú celé čísla v centoch (`price_cents`, `amount_cents`) so stĺpcom `currency`; žiadne desatinné typy. Súbory (PDF príspevkov a faktúr) nie sú v databáze, iba ich cesta; ležia v `backend/storage/app/private` a patria do zálohy spolu s databázou.
 
