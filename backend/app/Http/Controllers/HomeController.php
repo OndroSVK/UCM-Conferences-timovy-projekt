@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Modules\Auth\Actions\ResolvePostLoginDestination;
 use App\Modules\Auth\Enums\LoginDestination;
 use App\Modules\Conferences\Actions\GetRegistrationFormOptions;
 use App\Modules\Conferences\Actions\ResolveConferenceFromHost;
@@ -13,7 +12,7 @@ final class HomeController extends Controller
 {
     /**
      * On a conference subdomain: short conference page with the registration entry.
-     * Otherwise: the workspace of a logged-in user, or the public landing page.
+     * Otherwise: the public landing page for guests and signed-in users.
      * The main page of each conference stays a static site by IT (R22, R23).
      */
     public function __invoke(Request $request, ResolveConferenceFromHost $resolve, GetRegistrationFormOptions $options)
@@ -26,11 +25,7 @@ final class HomeController extends Controller
             // not a conference host
         }
 
-        if ($request->user() === null) {
-            return view('public.home');
-        }
-
-        return redirect()->route(self::routeFor(app(ResolvePostLoginDestination::class)->handle($request->user())));
+        return view('public.home');
     }
 
     public static function routeFor(LoginDestination $destination): string

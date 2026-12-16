@@ -38,8 +38,10 @@ final class LoginController extends Controller
 
     public function choose(Request $request, ResolvePostLoginDestination $resolve)
     {
-        if ($resolve->handle($request->user()) !== LoginDestination::Choose) {
-            return redirect()->route('home');
+        $destination = $resolve->handle($request->user());
+
+        if ($destination !== LoginDestination::Choose) {
+            return redirect()->route(HomeController::routeFor($destination));
         }
 
         return view('auth.choose');

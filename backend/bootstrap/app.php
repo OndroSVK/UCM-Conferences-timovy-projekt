@@ -1,8 +1,10 @@
 <?php
 
+use App\Http\Controllers\HomeController;
 use App\Http\Middleware\ResolveConferenceFromRequestHost;
 use App\Http\Middleware\UseAdminConference;
 use App\Http\Middleware\UseOwnerContext;
+use App\Modules\Auth\Actions\ResolvePostLoginDestination;
 use App\Shared\Actions\DomainException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -23,7 +25,9 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->redirectGuestsTo(fn () => route('login'));
-        $middleware->redirectUsersTo(fn () => route('home'));
+        $middleware->redirectUsersTo(fn (Request $request) => route(
+            HomeController::routeFor(app(ResolvePostLoginDestination::class)->handle($request->user())),
+        ));
     })
     ->withCommands([
         __DIR__.'/../app/Console/Commands',
