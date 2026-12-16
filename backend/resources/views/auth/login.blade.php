@@ -2,13 +2,6 @@
 
 @section('content')
     <section class="auth">
-        <div class="auth-art">
-            <div>
-                <div class="eyebrow">UCM CONFERENCES</div>
-                <h2 style="margin-top: 30px">{{ __('ui.footer') }}</h2>
-            </div>
-            <span class="orbit" aria-hidden="true">✳</span>
-        </div>
         <div class="auth-form">
             <h1>{{ __('ui.login_page.title') }}</h1>
             <p>{{ __('ui.login_page.intro') }}</p>
