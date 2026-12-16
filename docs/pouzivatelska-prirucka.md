@@ -6,7 +6,7 @@ Aktualizované 16. 11. 2026. Funkčné rozhranie používa Laravel; starý HTML 
 
 Správca poskytne adresu servera aplikácie. Lokálne spustenie je v [README backendu](../backend/README.md). Live Server ani GitHub Pages nie sú funkčnou aplikáciou. Údaje vo funkčnom rozhraní pochádzajú z databázy; skúšobné seed účty existujú len vo vývojovej databáze.
 
-Hlavná adresa aplikácie otvorí návštevníkovi verejný úvod. Odkaz **Log in** vedie na prihlásenie. Informácie o konkrétnej konferencii a jej registráciu otvoríte na adrese danej konferencie.
+Hlavná adresa aplikácie otvorí verejný úvod aj po prihlásení. Odkaz **Log in** vedie na prihlásenie a odkaz s menom prihláseného používateľa otvorí jeho pracovné rozhranie. Informácie o konkrétnej konferencii a jej registráciu otvoríte na adrese danej konferencie.
 
 V sekcii **How to take part** nájdete kategórie účasti, poplatky a termíny. Pri otvorenej registrácii je dostupné tlačidlo **Register for the conference**. Na úvode ANS 2027 otvoríte väčšiu fotografiu kliknutím na jej náhľad a zatvoríte ju tlačidlom **Close photo** alebo klávesom Esc. Zábery sú označené ako ilustračné.
 

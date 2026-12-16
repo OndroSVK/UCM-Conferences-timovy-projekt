@@ -19,10 +19,12 @@
         <h2 id="participation-title">{{ __('ui.home.participation') }}</h2>
         <div>
             <p>{{ __('ui.home.registration') }}</p>
-            <p>{{ __('ui.home.account') }}</p>
-            <div class="landing-action">
-                <a class="btn primary" href="{{ route('login') }}">{{ __('ui.login') }}</a>
-            </div>
+            @guest
+                <p>{{ __('ui.home.account') }}</p>
+                <div class="landing-action">
+                    <a class="btn primary" href="{{ route('login') }}">{{ __('ui.login') }}</a>
+                </div>
+            @endguest
         </div>
     </section>
 @endsection

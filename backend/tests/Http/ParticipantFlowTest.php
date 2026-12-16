@@ -28,11 +28,22 @@ it('shows a public landing page with a login link to guests on the main host', f
     $this->get(hostUrl('ucm', '/login'))->assertOk()->assertViewIs('auth.login');
 });
 
-it('still opens the workspace for a signed-in participant on the main host', function () {
+it('shows the public landing page to a signed-in participant and keeps the login workspace redirect', function () {
     ['user' => $user] = registerParticipant($this->ans27);
 
     $this->actingAs($user)->get(hostUrl('ucm', '/'))
+        ->assertOk()
+        ->assertViewIs('public.home')
+        ->assertSee(route('account.index'));
+
+    $this->get(hostUrl('ucm', '/login'))
         ->assertRedirect(route('account.index'));
+});
+
+it('redirects an index html bookmark to the public landing page on the same host', function () {
+    $this->get(hostUrl('ucm', '/index.html'))
+        ->assertMovedPermanently()
+        ->assertRedirect(hostUrl('ucm', ''));
 });
 
 it('shows the conference page on its subdomain and 404 on an unknown one', function () {
