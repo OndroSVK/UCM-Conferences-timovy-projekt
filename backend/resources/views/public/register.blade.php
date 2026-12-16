@@ -8,6 +8,10 @@
         </div>
     </section>
 
+    @if ($conference->subdomain === 'ans2027')
+        <p class="card registration-form">{{ __('ui.conference.demo_registration_notice') }}</p>
+    @endif
+
     @if ($alreadyRegistered)
         <div class="card">
             <p>{{ __('ui.registration.already') }}</p>

@@ -24,6 +24,7 @@ Aktualizované 16. 11. 2026. Účel: umožniť AI aj novému vývojárovi zača�
 | Admin dashboard | GET `admin.overview`, `GetConferenceOverview`; nevracať financial counts výboru, počítať celú konferenciu, nie stránku tabuľky |
 | Vzhľad | `backend/public/conference-theme.css` definuje spoločné farby, typografiu a prvky pre verejné stránky aj pracovné rozhrania. Načítava sa v `partials/head.blade.php` po základných štýloch. |
 | Fotografie konferencie | `backend/public/assets/conference/` obsahuje ilustračné zábery. Šablóna `public/conference.blade.php` zobrazuje galériu pre `ans2027` cez `public/conference-gallery.blade.php`. Galéria používa lokálne fotografie, pomenovania z jazykového súboru a natívny dialóg. |
+| Archív ANS | `public/ans-archive.blade.php` a skupina `ans_archive` v `lang/en/ui.php` zobrazujú verejné údaje z oficiálneho programu ANS 2025. Ukážkové termíny, miesto, ceny a registrácia ročníka `ans2027` sú označené oddelene. |
 | Jazyk | `backend/lang/en/*.php`; SK zatiaľ nie je dodaný |
 | Hosting | document root `backend/public`; kontext registrácie podľa hostiteľa; BO11 zostáva otvorené |
 
