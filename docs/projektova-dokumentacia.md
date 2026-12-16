@@ -1,8 +1,15 @@
 # Projektová dokumentácia UCM Conferences
 
-Aktualizované 16. 11. 2026. Repozitár obsahuje funkčnú Laravel aplikáciu aj oddelený statický návrhový prototyp. Požiadavky a historické opisy nižšie treba čítať podľa označeného rozsahu.
+Repozitár obsahuje funkčnú Laravel aplikáciu aj oddelený statický návrhový prototyp. Aktuálny stav je v tomto úvode. Ďalšie kapitoly zachytávajú požiadavky a historický vývoj.
 
-## Aktuálny stav prepojenia — 16. 11. 2026
+## Aktuálna prevádzka
+
+- Hlavná doména zobrazuje verejný úvod aj po prihlásení. Konferenčná subdoména ANS 2027 má vlastný úvod, galériu a registračný formulár. [UCM Conferences](https://ucm.noronetwork.cloud/) · [ANS 2027](https://ans2027.ucm.noronetwork.cloud/)
+- Nasadenie na Noronetworku používa vetvu `deploy` s Composer závislosťami. Hlavná vývojová vetva je `main`. [Postup pre správcu](../backend/README.md#nasadenie-na-noronetwork)
+- Administrácia prepína existujúce konferencie a spravuje registrácie, abstrakty, úhrady, exporty a tím. Nový ročník vzniká cez Artisan. Vizuálny editor a formulár na založenie ročníka sú ďalší rozsah. [Používateľská príručka](pouzivatelska-prirucka.md)
+- Na MariaDB 11.8.10 prešli migrácie, ANS import a kontrola zámkov. Posledné overenie úvodu prešlo 283 testami na SQLite. [Databázový manuál](prepojenie-databazy.md)
+
+## Záznam prepojenia — 16. 11. 2026
 
 - Funkčné UI je v `backend/resources/views` (Blade), assets v `backend/public`. Registrácia používa jeden serverový formulár s tromi krokmi a zhrnutím. Účastnícky dashboard, vlastné príspevky, profil, úhrady, verzie PDF, rozhodnutie výboru, exporty a správa tímu pracujú cez backendové routy a Actions.
 - Nové read-only Actions: `ParticipantPortal/ListMySubmissions` s explicitnou kontrolou vlastníka a `Reporting/GetConferenceOverview` s izoláciou aktívnej konferencie a finančných oprávnení. V dashboarde sú tri samostatné stavy, nie simulovaná jedna hodnota.
@@ -140,7 +147,7 @@ Spoločný vizuál používa krémový podklad, atramentovú čiernu, modrú, li
 
 Responzívne pravidlá sú najmä pri 1180, 800 a 450 px. Tabuľky a záložky majú vlastný priestor na vodorovný posun. Opravy rozloženia majú riešiť príčinu presahu; neskrývať celý dokument pomocou `overflow-x: hidden`. Zachovať popisy polí, viditeľný fokus, klávesnicové ovládanie dialógov a záložiek a oznámenia stavov aj textom.
 
-## 10. Spustenie, nasadenie a obnova
+## 10. Spustenie, nasadenie a obnova statického prototypu
 
 V Git koreni aplikácie:
 
@@ -156,7 +163,7 @@ Záloha kódu a Markdown dokumentácie je commit na Gite; vzdialená kópia vzni
 
 ## 11. Overovanie a známe obmedzenia
 
-Historické výsledky DOM scenárov, Safari meraní a editora sú v [zázname prototypu](frontend-prototyp.md). Ide o výsledky uvedené pri konkrétnej revízii, nie garanciu každého ďalšieho commitu. V repozitári zatiaľ nie je trvalá automatická testovacia sada ani CI; skoršie jednorazové testy boli vykonané mimo zdrojov projektu.
+Historické výsledky DOM scenárov, Safari meraní a editora sú v [zázname prototypu](frontend-prototyp.md). Skoršie jednorazové testy statických makiet bežali mimo repozitára. Funkčná aplikácia má vlastnú sadu Pest v `backend/tests/`.
 
 Pri úprave overiť minimálne zmenenú stránku a súvisiaci variant, priame URL aj cestu pod repozitárom, návrat späť/vpred a obnovenie. Pri formulári overiť úspech aj chybu a životnosť údajov. Pri rozložení zmerať dokument aj deti pri 320, 360, 390, 430, 768 a 1280 px; vnútorný posun tabuľky odlíšiť od presahu stránky. Pri editore overiť koncept, publikáciu, históriu, obrázky a chybové stavy úložiska. Presný kontrolný postup je v AI príručke.
 
@@ -184,9 +191,9 @@ Platby a poplatky sú v databázovom návrhu vedome odložené. Naďalej zostáv
 
 ### Priebežné odovzdávanie častí systému
 
-Každá dodaná časť dostane vlastný opis v `docs/`, pôvodný podklad v `docs/podklady/`, stav (návrh / implementácia / overené nasadenie), mapu súborov, dáta, rozhrania, obmedzenia a spôsob overenia. Aktuálne sú zdokumentované frontend, editor webu a databázový návrh; backend/nasadzovacie podklady sa doplnia po skutočnom dodaní. Hlavná dokumentácia a obe príručky sa aktualizujú podľa dopadu.
+Každá dodaná časť dostane vlastný opis v `docs/`, pôvodný podklad v `docs/podklady/`, stav (návrh / implementácia / overené nasadenie), mapu súborov, dáta, rozhrania, obmedzenia a spôsob overenia. Odkazy na aktuálne postupy pre backend a nasadenie sú v úvode. Hlavná dokumentácia a obe príručky sa aktualizujú podľa dopadu.
 
-## 14. Backend (Laravel) od 11. novembra 2026
+## 14. Backend (Laravel) pri prvom odovzdaní 11. novembra 2026
 
 Stav: implementácia prototypu v priečinku `/backend`; podrobnosti, rozhodnutia BR1–BR11 a otvorené otázky BO1–BO19 sú v [backend.md](backend.md). Statický frontend v koreni a jeho GitHub Pages zostávajú nezmenené.
 

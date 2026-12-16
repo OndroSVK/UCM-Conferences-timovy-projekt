@@ -2,7 +2,7 @@
 
 **Dátum:** 16. 11. 2026  
 **Východiskový commit:** `1c053b6` na `main`  
-**Stav:** po odsúhlasení začatá a dokončená kompatibilná Blade vrstva pre aktuálne podporovaný rozsah. Pôvodná analýza nižšie ostáva východiskovou snímkou; aktuálny výsledok je v nasledujúcom zázname.
+**Stav:** podporované toky sú prepojené cez Blade a nasadené na Noronetworku. Verejný úvod a konferenčná stránka používajú nové spoločné vizuálne prvky. Nasledujúce kapitoly zachytávajú implementáciu a analýzu z novembra 2026. [Aktuálna prevádzka](projektova-dokumentacia.md#aktuálna-prevádzka)
 
 ## Záznam implementácie — 16. 11. 2026
 

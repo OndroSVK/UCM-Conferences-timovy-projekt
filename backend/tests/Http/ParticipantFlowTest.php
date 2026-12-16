@@ -52,6 +52,9 @@ it('shows the conference page on its subdomain and 404 on an unknown one', funct
         ->assertSee($this->ans27->name)
         ->assertSee($this->ans27->starts_on->format('j M Y'))
         ->assertSee('180.00 EUR')
+        ->assertSee(__('ui.conference.demo_notice'))
+        ->assertSee(__('ui.ans_archive.edition'))
+        ->assertSee('Svetlana Hrouzková')
         ->assertSee(hostUrl('ans2027', '/register'))
         ->assertSee(__('ui.conference.illustrative_photos'))
         ->assertSee('id="conference-photo"', false);
@@ -65,7 +68,17 @@ it('omits the registration link after the deadline and only shows the ANS galler
         ->assertOk()
         ->assertSee(__('ui.conference.registration_closed'))
         ->assertDontSee(hostUrl('ans2028', '/register'))
+        ->assertDontSee(__('ui.ans_archive.title'))
         ->assertDontSee('id="conference-photo"', false);
+});
+
+it('labels the ANS form as a demo without changing registration on another host', function () {
+    $this->get(hostUrl('ans2027', '/register'))
+        ->assertOk()
+        ->assertSee(__('ui.conference.demo_registration_notice'));
+    $this->get(hostUrl('ans2028', '/register'))
+        ->assertOk()
+        ->assertDontSee(__('ui.conference.demo_registration_notice'));
 });
 
 // US-03 over HTTP

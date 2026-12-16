@@ -8,22 +8,23 @@ Rozhranie je serverové Blade v `resources/views`; CSS a UI skript sú v `public
 
 Document root servera musí byť tento priečinok **`public/`**, nie koreň repozitára alebo Laravel projektu. Všetky údaje a oprávnenia poskytujú existujúce Actions. Recenzie, program, hromadné e-maily a serverový editor webu zatiaľ nemajú funkčné rozhranie. Jazyk je EN.
 
-Lokálne overenie 16. 11. 2026: 271 testov / 662 assertions na PHP 8.5.4 a SQLite, Blade cache a JS syntax, kroky registrácie/login/dashboard/detail v Safari. MariaDB, DB worker/Mailpit a mobil tým nie sú overené. [Detail integrácie](../docs/prepojenie-frontendu-backendu.md).
+Pri poslednom overení verejného úvodu prešlo 283 testov na SQLite. Na samostatnej MariaDB 11.8.10 prešli migrácie, import ANS a `conferences:db-check` vrátane kontroly zámkov. [Detail integrácie](../docs/prepojenie-frontendu-backendu.md) · [Overenie MariaDB](../docs/prepojenie-databazy.md#5-automatické-testy-na-mariadb)
 
 ## Spustenie lokálne
 
-Docker prostredie (Debian 13, MariaDB, Mailpit) dodá tím (BR9). Dovtedy stačí PHP 8.5 s rozšíreniami `pdo_sqlite`, `mbstring`, `intl`, `gd`, `zip`, `fileinfo` a Composer:
+Pre lokálnu SQLite treba PHP 8.5 s rozšíreniami `pdo_sqlite`, `mbstring`, `intl`, `gd`, `zip`, `fileinfo` a Composer. Po skopírovaní `.env.example` nastav v lokálnom `.env` hodnotu `DB_CONNECTION=sqlite`, odstráň nastavenia pripojenia MariaDB a nastav `SEED_USER_PASSWORD` pre testovacie účty. Nasledujúci postup platí pre novú lokálnu databázu.
 
 ```sh
 composer install
-cp .env.example .env            # pre SQLite: DB_CONNECTION=sqlite, ostatné DB_* zmazať
-php artisan key:generate
-php artisan migrate:fresh --seed
-php artisan serve               # http://localhost:8000/login
-php artisan queue:work          # e-maily a faktúry, ak QUEUE_CONNECTION=database
+cp -n .env.example .env
+# Uprav lokálny .env podľa postupu vyššie.
+touch database/database.sqlite
+php artisan key:generate        # iba ak APP_KEY chýba
+php artisan migrate --seed
+php artisan serve
 ```
 
-Konferencie: `http://ans2027.localhost:8000` a `http://ans2028.localhost:8000` (registrácia na `/register`). Účty zo seedu: `superadmin@`, `organizer@`, `committee@`, `participant@`, `poster@`, `both@example.test`, heslo `SEED_USER_PASSWORD` (predvolene `password`, iba lokálne).
+Lokálne konferencie SQLite seedu sú na `http://ans2027.localhost:8000` a `http://ans2028.localhost:8000`. Login je na `http://localhost:8000/login`. SQLite seed používa napríklad `organizer@example.test` a `participant@example.test`. Import ANS na MariaDB používa [samostatný zoznam účtov](../README.md#testovacie-účty-ans-2027). Pri databázovej fronte spusti v ďalšom termináli `php artisan queue:work`.
 
 ## MariaDB
 
@@ -37,6 +38,10 @@ php artisan conferences:create database/conference.example.json                 
 ```
 
 Ďalších pracovníkov pridá superadmin v obrazovke Team.
+
+## Nasadenie na Noronetwork
+
+DirectAdmin Git Manager nasadzuje vetvu `deploy`, ktorá obsahuje produkčné Composer závislosti v `backend/vendor`. Po zosúladení vetvy s `main` použi **Fetch** a **Deploy**. Over verejný úvod, login a registráciu na konferenčnej subdoméne. Pre prechod na priame nasadenie z `main` treba do procesu zapojiť Composer alebo nasadzovať hotový balík so závislosťami.
 
 ## Testy
 

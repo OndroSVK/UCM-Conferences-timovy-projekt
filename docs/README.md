@@ -7,7 +7,7 @@ Dokumentácia žije v Gite spolu s kódom, vo formáte Markdown. Aktualizuje sa 
 | Dokument | Pre koho | Čo obsahuje |
 | --- | --- | --- |
 | [Projektová dokumentácia](projektova-dokumentacia.md) | Tím, zákazník a správca | Rozsah, požiadavky, stav implementácie, architektúra, dáta, prevádzka, obmedzenia a rozvoj |
-| [Používateľská príručka](pouzivatelska-prirucka.md) | Používatelia všetkých rolí | Postupy, formuláre, editor webu, ukladanie a riešenie problémov |
+| [Používateľská príručka](pouzivatelska-prirucka.md) | Používatelia všetkých rolí | Funkčné postupy a samostatná príručka pre statický prototyp vrátane jeho editora |
 | [AI príručka](ai-prirucka.md) | AI a nový vývojár | Rýchly kontext, mapa súborov, kontrakty, recepty úprav a overovanie |
 
 [AGENTS.md](../AGENTS.md) v koreni odkazuje AI priamo na príručku. [README aplikácie](../README.md) obsahuje rýchle spustenie.
@@ -20,10 +20,10 @@ Dokumentácia žije v Gite spolu s kódom, vo formáte Markdown. Aktualizuje sa 
 | Databáza | [Opis modelu](databaza.md), [originálne PDF](podklady/databaza.pdf); konceptuálny návrh 16 entít a 21 vzťahov |
 | Kontrola databázy | [Report databázy](report-databaza.md); 30 otvorených zistení, otázok a úloh ďalšej fázy |
 | Tímový priebeh | [Zápisnice](zapisnice.md), [PDF](podklady/03-zapisnice-stretnuti.pdf), [DOCX](podklady/03-zapisnice-stretnuti.docx), [snímka plánu](plan-projektu.json), [snímka Google zdroja](podklady/zapisnica-google-2026-11-01.txt) |
-| Backend | [backend.md](backend.md), kód v `/backend`; Laravel 13 implementovaný 11. 11. 2026, overený na PHP 8.5 so SQLite, MariaDB a Docker zatiaľ neoverené |
-| Pripojenie databázy | [Manuál pre AI](prepojenie-databazy.md): pripojenie MariaDB k backendu, kontrola a testy; pripravené 15. 11. 2026, na MariaDB zatiaľ neoverené |
-| Prepojenie frontendu | [Analýza a aktuálny stav](prepojenie-frontendu-backendu.md); Blade UI podľa backendových kontraktov, stav a limity overenia k 16. 11. 2026 |
-| Nasadenie | Príprava podľa zápisnice; Docker a nasadzovacie balíky zatiaľ nedodané do tohto repozitára |
+| Backend | [backend.md](backend.md), kód v `/backend`. Laravel 13, PHP 8.5, automatické testy na SQLite a overený import na MariaDB 11.8.10 |
+| Pripojenie databázy | [Manuál MariaDB](prepojenie-databazy.md) opisuje migrácie, ANS import, `db-check` a obmedzenie testov importu na MariaDB |
+| Prepojenie frontendu | [Analýza a záznam implementácie](prepojenie-frontendu-backendu.md). Funkčný frontend používa Blade a nový konferenčný vizuál |
+| Nasadenie | [Noronetwork](https://ucm.noronetwork.cloud/) používa DirectAdmin a vetvu `deploy`. [Postup pre správcu](../backend/README.md#nasadenie-na-noronetwork) |
 
 [Prezerať prototyp na GitHub Pages](https://ondrosvk.github.io/UCM-Conferences-timovy-projekt/). Podklady a opisy ďalších častí sa pridávajú priebežne; pri každej sa uvádza dátum, pôvod a rozdiel medzi návrhom, implementáciou a overeným nasadením.
 
