@@ -102,6 +102,18 @@ return [
     ],
 
     'conference' => [
+        'about' => 'About the conference',
+        'ans_summary' => 'An international conference on research and its applications in the natural sciences.',
+        'ans_intro' => 'Applied Natural Sciences brings together researchers, educators and doctoral students to discuss research and its practical applications.',
+        'gallery' => 'Conference atmosphere',
+        'gallery_nav' => 'Gallery',
+        'illustrative_photo' => 'Illustrative photograph',
+        'illustrative_photos' => 'Illustrative photographs',
+        'photo_lectures' => 'Talks',
+        'photo_posters' => 'Poster sessions',
+        'photo_discussions' => 'Discussions between sessions',
+        'open_photo' => 'Enlarge photo: :caption',
+        'close_photo' => 'Close photo',
         'dates' => ':start – :end',
         'deadlines' => 'Important dates',
         'registration_deadline' => 'Registration until',

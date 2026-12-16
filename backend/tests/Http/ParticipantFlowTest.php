@@ -36,8 +36,25 @@ it('still opens the workspace for a signed-in participant on the main host', fun
 });
 
 it('shows the conference page on its subdomain and 404 on an unknown one', function () {
-    $this->get(hostUrl('ans2027', '/'))->assertOk()->assertSee($this->ans27->name)->assertSee('180.00 EUR');
+    $this->get(hostUrl('ans2027', '/'))
+        ->assertOk()
+        ->assertSee($this->ans27->name)
+        ->assertSee($this->ans27->starts_on->format('j M Y'))
+        ->assertSee('180.00 EUR')
+        ->assertSee(hostUrl('ans2027', '/register'))
+        ->assertSee(__('ui.conference.illustrative_photos'))
+        ->assertSee('id="conference-photo"', false);
     $this->get(hostUrl('ans1999', '/register'))->assertNotFound();
+});
+
+it('omits the registration link after the deadline and only shows the ANS gallery for its edition', function () {
+    $this->ans28->update(['registration_deadline' => now()->subDay()]);
+
+    $this->get(hostUrl('ans2028', '/'))
+        ->assertOk()
+        ->assertSee(__('ui.conference.registration_closed'))
+        ->assertDontSee(hostUrl('ans2028', '/register'))
+        ->assertDontSee('id="conference-photo"', false);
 });
 
 // US-03 over HTTP
