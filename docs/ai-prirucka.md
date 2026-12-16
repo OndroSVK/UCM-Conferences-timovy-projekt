@@ -29,7 +29,7 @@ Aktualizované 16. 11. 2026. Účel: umožniť AI aj novému vývojárovi zača�
 
 Povolený návrat z loginu do registrácie používa iba pevný token `continue=registration` a rovnaký hostiteľ, nie klientsku ľubovoľnú URL. `frontend.js` sa nenahrádza starým `app.js`; všetky mutácie majú CSRF a backendové overenie.
 
-Overenie: `cd backend` a `vendor/bin/pest` (izolovaná testovacia DB), `php artisan view:cache`, `node --check public/frontend.js`. Pribudli testy `ListMySubmissionsTest`, `GetConferenceOverviewTest`, `FrontendIntegrationTest`. K 16. 11. 2026 prešlo 271 testov na PHP 8.5.4/SQLite. MariaDB, Mailpit/databázový worker a mobil sú zatiaľ samostatné neoverené body. Duplicity `* 2.php` sa bezpečne presunuli mimo aplikácie do lokálnej zálohy; nevracaj ich do autoload adresárov.
+Overenie zahŕňa `vendor/bin/pest` v priečinku `backend/` nad izolovanou SQLite, `php artisan view:cache` a `node --check public/frontend.js`. Pri poslednom overení úvodu prešlo 283 testov. Import a kontrola zámkov na MariaDB 11.8.10 sú zdokumentované v [manuáli MariaDB](prepojenie-databazy.md#5-automatické-testy-na-mariadb). Duplicity `* 2.php` boli presunuté mimo aplikačných adresárov.
 
 Nasledujúce kapitoly 2–10 o `app.js`, `routes.js`, IndexedDB a HTML šablónach zostávajú návodom na **statický návrhový prototyp**. Pri funkčnej zmene začni v backende a v [stave integrácie](prepojenie-frontendu-backendu.md).
 
@@ -243,6 +243,6 @@ Začni [databázovým prehľadom](databaza.md) a [reportom databázy](report-dat
 
 Najväčšie integračné medzery: obsah recenzie a hodnotená verzia, audit, rozsah rolí, integrita ročníkov, schválenie/publikácia programu, finančný model a serverová perzistencia editora. Platby PDF vedome odkladá; hotelové rezervácie sú mimo zákazníckeho rozsahu. VERZIA_PRISPEVKU nie je verzia verejného webu.
 
-[Zápisnica](zapisnice.md) dokladá Dominikovu prípravu Docker/Debian prostredia, nasadenia cez Git a balíka na hosting. Nedodané backendové zdroje alebo konfiguráciu nevymýšľaj a nepripisuj ich tomuto repozitáru. Hosting zostáva samostatne rozpracovaný. Frontendový GitHub Pages je dostupný, čo neznamená hotový aplikačný server.
+Noronetwork nasadzuje Laravel z vetvy `deploy` cez DirectAdmin Git Manager. Produkčné závislosti sú momentálne súčasťou tejto vetvy. [Postup nasadenia](../backend/README.md#nasadenie-na-noronetwork)
 
 Pri novom podklade zachovaj originál v `docs/podklady/`, doplň opis modulu a dátum/zdroj/stav, prepoj ho z indexu a hlavnej projektovej dokumentácie. Otvorené problémy eviduj oddelene od verného prepisu. [Plán v Gite](plan-projektu.json) je snímkou zdroja `plan-projektu.json` nadradeného prezentačného webu, nie druhým nezávisle udržiavaným plánom. Zápisnice v Markdown sú priebežný konsolidovaný záznam; pôvodný Google dokument sa lokálnym exportom automaticky nemení.

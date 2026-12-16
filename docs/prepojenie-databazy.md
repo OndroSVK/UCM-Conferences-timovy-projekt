@@ -1,11 +1,11 @@
 # Prepojenie databázy MariaDB s backendom — manuál pre AI
 
-Stav k 15. 11. 2026. Tento dokument je zadanie pre AI asistenta (a člena tímu, ktorý s ním pracuje), ktorý má pripojiť databázu MariaDB k backendu v priečinku `/backend` a overiť, že na nej funguje. Pred prácou si prečítaj aj [AGENTS.md](../AGENTS.md) a [backend.md](backend.md); pri rozpore platí `backend.md` a treba ho nahlásiť.
+Tento manuál opisuje pripojenie MariaDB k Laravelu v priečinku `backend/`, vývojové dáta a overenie schémy. Architektúra a otvorené otázky sú v [backend.md](backend.md). [Pokyny pre AI a vývojárov](../AGENTS.md)
 
 ## 1. Východiskový stav
 
-- Backend je Laravel 13 na PHP 8.5. Všetkých 260 automatických testov prechádza, ale **iba na SQLite**. Na MariaDB backend ešte nikdy nebežal; to je predmet tejto úlohy (otvorená otázka BO14 v `backend.md`).
-- Schému databázy tvorí 21 migrácií. Cieľová databáza je MariaDB na Debiane 13 (R35).
+- Backend je Laravel 13 na PHP 8.5. Migrácie, ANS seed, opakovaný import a kontrola zámkov prešli na MariaDB 11.8.10. Výsledky testov sú v sekcii 5.
+- Schému databázy tvorí 22 migrácií vrátane inicializácie tabuliek a dát ANS na MariaDB. Cieľová databáza je MariaDB na Debiane 13 (R35).
 - Pripojenie je pripravené: ovládač `mariadb` v `backend/config/database.php` (utf8mb4, strict, InnoDB), vzorové hodnoty v `backend/.env.example`, skript `backend/database/mariadb/create-database.sql` a kontrolný príkaz `php artisan conferences:db-check`.
 - Docker prostredie v repozitári nie je. Ak ho člen tímu má, použi ho; ak nie, stačí lokálna MariaDB.
 
@@ -15,7 +15,7 @@ Stav k 15. 11. 2026. Tento dokument je zadanie pre AI asistenta (a člena tímu,
 2. **Existujúce migrácie needituj** — sú už na GitHube. Zmena schémy je nová migrácia v priečinku `Database/Migrations` modulu, ktorý tabuľku vlastní (sekcia 7), s novším dátumom v názve súboru.
 3. Ak niečo na MariaDB zlyhá, **neupravuj obchodnú logiku ani testy, aby prešli**. Zisti príčinu; ak je chyba v migrácii alebo dopyte, oprav ju najmenšou možnou zmenou a pridaj test. Ak nevieš, nahlás to.
 4. **Testy nikdy nespúšťaj nad vývojovou alebo ostrou databázou.** Každý beh ju celú zmaže. Použi samostatnú `ucm_conferences_test` (sekcia 5).
-5. Do Gitu nepatrí `.env`, heslá, výpisy databázy ani skutočné osobné údaje. Seed obsahuje iba vymyslené účty na doméne `example.test`.
+5. Do Gitu nepatrí `.env`, heslá, výpisy databázy ani skutočné osobné údaje. Demo seed na SQLite používa vymyslené účty `@example.test` a ANS import účty `@example.com`.
 6. Stĺpce stavov (`registrations.status`, `registrations.payment_status`, `submissions.status`) zapisuje iba `Workflow\Actions\ChangeStatus`. Nemeň ich priamo v databáze ani v novom kóde.
 7. Každá doménová tabuľka má `conference_id`. Nový model s týmto stĺpcom musí používať trait `BelongsToConference`.
 
@@ -61,7 +61,7 @@ php artisan key:generate        # iba ak APP_KEY v .env chýba
 php artisan migrate
 ```
 
-Očakávaný výsledok: 21 migrácií so stavom DONE, bez chyby.
+Pri čistej databáze prebehne 22 migrácií. Stav existujúcej databázy overíš cez `php artisan migrate:status`.
 
 **Krok 4 — spusti kontrolu.**
 
@@ -78,18 +78,11 @@ php artisan migrate:fresh --seed
 php artisan serve
 ```
 
-Migrácia `execute_ans_sql_script` na MariaDB vytvorí aj tímové ANS tabuľky z `backend/database/sql/initDB.sql` s mock dátami. Seed ich potom prenesie do tabuliek aplikácie (modul `AnsDatabase`, [backend.md](backend.md) sekcia 6) a demo dáta sa nevytvoria. Prihlasovacie účty sú e-maily z tabuľky `person`, heslo je hodnota `SEED_USER_PASSWORD` (predvolene `password`):
-
-| Účet | Rola v aplikácii |
-|---|---|
-| `jana.novakova@example.com` | superadmin |
-| `martin.kovac@example.com` | organizátor ANS 2027 |
-| `petra.horvathova@example.com` | programový výbor ANS 2027 |
-| `eva.polakova@example.com` a ďalší z tabuľky `registration` | účastník s registráciou |
+Migrácia `execute_ans_sql_script` na MariaDB vytvorí tímové ANS tabuľky z `backend/database/sql/initDB.sql` s ukážkovými dátami. Seed ich prenesie do tabuliek Laravelu cez modul `AnsDatabase`. Pre lokálny vývoj nastav `SEED_USER_PASSWORD` v `.env` pred spustením seedu. [Testovacie účty a roly](../README.md#testovacie-účty-ans-2027)
 
 Otvor `http://localhost:8000/login` a prihlás sa ako organizátor; mali by sa zobraziť registrácie. Stránka konferencie je na `http://ans2027.localhost:8000`. Bez ANS tabuliek (napr. SQLite) seed vytvorí demo účty `*@example.test` (napr. `organizer@example.test`).
 
-Po zmene `initDB.sql` stačí `php artisan ans:init` (znova spustí skript) a `php artisan ans:import` (prenesie nové záznamy; existujúce sa nezdvojujú).
+Na obnovu ukážkových dát použi `php artisan ans:init` a potom `php artisan ans:import` v oddelenej databáze. `ans:init` znovu naplní zdrojové tabuľky vrátane operácií `DELETE`. `ans:import` pri rovnakej subdoméne aktualizuje údaje existujúcej konferencie vrátane termínov a vzorových fakturačných údajov.
 
 **Krok 6 — fronta.** Ak je v `.env` `QUEUE_CONNECTION=database`, e-maily a faktúry sa spracujú až po spustení `php artisan queue:work`. Zaeviduj plnú úhradu v admine a over, že po spracovaní fronty vznikla faktúra a pribudol záznam v tabuľke `email_log`.
 
@@ -108,7 +101,7 @@ $env:DB_CONNECTION='mariadb'; $env:DB_HOST='127.0.0.1'; $env:DB_DATABASE='ucm_co
 $env:DB_USERNAME='ucm'; $env:DB_PASSWORD='...'; vendor\bin\pest
 ```
 
-Očakávaný výsledok: 260 testov prejde. Ak niektorý zlyhá iba na MariaDB, zapíš jeho názov a chybovú hlášku; postupuj podľa pravidla 3.
+Pri overení na MariaDB 11.8.10 prešlo 274 z 281 testov. Sedem testov `ImportAnsDataTest` skončilo pri príprave, pretože vytvárajú tabuľku `person`, ktorú už pripravila migrácia. Reálny import ANS bol overený samostatne. Pri poslednej zmene verejného úvodu prešlo na SQLite 283 testov.
 
 ## 6. Čo kontroluje `conferences:db-check`
 
@@ -128,7 +121,7 @@ Očakávaný výsledok: 260 testov prejde. Ak niektorý zlyhá iba na MariaDB, z
 | `write + rollback` | Používateľ nemá právo zápisu alebo tabuľka nie je transakčná |
 | `row locks` | `SELECT … FOR UPDATE` neblokuje druhú transakciu; variabilné symboly a čísla faktúr by sa pri súbehu mohli zopakovať |
 
-Kontrola zámkov otvorí druhé spojenie, zamkne v ňom jeden pomocný riadok a overí, že prvé spojenie naň musí čakať. Pomocný riadok po sebe vždy zmaže. Táto kontrola ešte na skutočnej MariaDB nebežala; ak zlyhá, môže byť chyba aj v nej samotnej, nie v databáze — nahlás presnú hlášku.
+Kontrola zámkov otvorí druhé spojenie, zamkne v ňom jeden pomocný riadok a overí, že prvé spojenie naň musí čakať. Pomocný riadok po sebe zmaže. Kontrola prešla na MariaDB 11.8.10.
 
 Prepínač `--allow-sqlite` slúži iba na lokálny vývoj bez MariaDB a `--skip-locks` preskočí kontrolu zámkov.
 

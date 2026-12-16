@@ -2,7 +2,24 @@
 
 Funkčná aplikácia používa **Laravel v `backend/` a serverové Blade rozhranie**. Údaje registrácií, používateľov, príspevkov, platieb a exportov poskytuje backend. HTML stránky v koreni sú oddelený starší dizajnový prototyp; ich Live Server ani GitHub Pages nespúšťajú funkčnú aplikáciu.
 
-## Spustenie funkčnej aplikácie
+## Živá inštalácia
+
+[Verejný úvod](https://ucm.noronetwork.cloud/) · [Prihlásenie](https://ucm.noronetwork.cloud/login) · [Konferencia ANS 2027](https://ans2027.ucm.noronetwork.cloud/) · [Registrácia na ANS 2027](https://ans2027.ucm.noronetwork.cloud/register)
+
+### Testovacie účty ANS 2027
+
+| Účet | Rola |
+| --- | --- |
+| `jana.novakova@example.com` | Superadministrátor |
+| `martin.kovac@example.com` | Organizátor ANS 2027 |
+| `petra.horvathova@example.com` | Člen programového výboru ANS 2027 |
+| `eva.polakova@example.com` | Účastník ANS 2027 |
+
+Účty pochádzajú z ukážkového importu ANS. Prihlasovacie údaje poskytuje správca inštalácie. Po prihlásení sa otvorí rozhranie podľa roly.
+
+Administrácia umožňuje pracovať s existujúcimi konferenciami. Nový ročník zakladá správca cez Artisan. Obsah a vzhľad verejných stránok sa upravujú v Blade a CSS. Formulár na zakladanie ročníkov a serverový editor webu sú ďalší rozsah. [Postup pre správcu](backend/README.md#skutočná-inštalácia-bez-seedu)
+
+## Spustenie funkčnej aplikácie lokálne
 
 V `backend/` nainštaluj závislosti cez `composer install`, priprav lokálny `.env` podľa `.env.example`, nastav databázu a `APP_URL`, vygeneruj chýbajúci `APP_KEY` a spusti `php artisan migrate`. Podrobný postup je v [backend README](backend/README.md) a [manuáli MariaDB](docs/prepojenie-databazy.md).
 
@@ -11,7 +28,7 @@ cd backend
 php artisan serve
 ```
 
-Login je na `http://localhost:8000/login`, registrácia konkrétnej konferencie napr. na `http://ans2027.localhost:8000/register`. Konferencia musí existovať v DB s príslušnou subdoménou. Pri databázovej fronte treba aj `php artisan queue:work`. Pre testovanie sa používa izolovaná databáza, seed s vymyslenými účtami je voliteľný iba pre vývoj. Testy: `vendor/bin/pest` v `backend/`.
+Login je na `http://localhost:8000/login`, registrácia konkrétnej konferencie napr. na `http://ans2027.localhost:8000/register`. Konferencia musí existovať v DB s príslušnou subdoménou. Pri databázovej fronte spusti `php artisan queue:work` v samostatnom termináli. Ukážkový seed je určený pre vývojovú databázu. Testy spustíš v `backend/` príkazom `vendor/bin/pest`.
 
 Implementované prepojenie a hranice sú v [analýze a stave integrácie](docs/prepojenie-frontendu-backendu.md). Funkčné UI neobsahuje recenzentský proces, editor programu, hromadné správy ani serverový editor webu; tieto časti makety čakajú na rozšírenie backendu.
 
@@ -26,13 +43,13 @@ https://ondrosvk.github.io/UCM-Conferences-timovy-projekt/
 ## Dokumentácia v Gite
 
 - [Projektová dokumentácia](docs/projektova-dokumentacia.md) – rozsah, architektúra, dáta, prevádzka a ďalší rozvoj.
-- [Používateľská príručka](docs/pouzivatelska-prirucka.md) – postupy pre všetky roly a editor webu.
+- [Používateľská príručka](docs/pouzivatelska-prirucka.md) – používanie funkčnej aplikácie a postupy v statickom prototype.
 - [AI príručka](docs/ai-prirucka.md) – mapa kódu, kontrakty, pravidlá úprav a overovanie.
 
 [Index a doplnkové podklady](docs/README.md), [databázový model](docs/databaza.md), [report databázy](docs/report-databaza.md) a [zápisnice](docs/zapisnice.md). AI začína cez [AGENTS.md](AGENTS.md).
 Dokumentáciu aktualizujeme spolu s funkčnými zmenami v rovnakom commite.
 
-## Spustenie
+## Spustenie statického prototypu
 
 V priečinku aplikácie (po klonovaní v koreni repozitára) spusti:
 
@@ -68,7 +85,7 @@ Všetky mená, počty, ceny, termíny a program ročníka 2027 sú vzorové. Pro
 
 CSV je iba lokálna ukážka; finálny Excel export zatiaľ nie je implementovaný. PDF náhľad zobrazuje ilustračný text, nie skutočný dokument.
 
-## Editor webu konferencie
+## Editor webu v statickom prototype
 
 Otvor [Web konferencie](superadmin/website.html), dostupný aj cez bočnú navigáciu administrácie. Obsahuje úpravu obsahu, HTML a CSS, nahratie obrázkov, priebežný náhľad pre desktop/tablet/mobil, uloženie konceptu, lokálne publikovanie a obnovu verzií.
 

@@ -8,10 +8,10 @@
 
 ## 0. Kontext projektu
 
-- Štvorčlenný študentský tím stavia systém na správu vedeckých konferencií podľa vzoru [ans2025.ucm.sk](https://ans2025.ucm.sk/). Repozitár `OndroSVK/UCM-Conferences-timovy-projekt`, jedna vetva `main` (R36).
+- Štvorčlenný študentský tím stavia systém na správu vedeckých konferencií podľa vzoru [ans2025.ucm.sk](https://ans2025.ucm.sk/). Hlavná vývojová vetva je `main`. Noronetwork momentálne používa vetvu `deploy` s Composer závislosťami. [Postup nasadenia](../backend/README.md#nasadenie-na-noronetwork)
 - Kód píše Claude. Členovia tímu A, B, C, D vlastnia moduly: zadávajú user stories, kontrolujú, testujú a obhajujú ich.
-- Jeden backend, jeden admin panel a jedna databáza obslúžia všetky konferencie. Každá konferencia má vlastnú statickú main page na subdoméne (napr. `ans2027.ucm.sk`), ktorú nahráva IT univerzity (R22, R23); backend ju neobsluhuje.
-- Hlavná doména Laravel aplikácie sprístupňuje návštevníkom verejný úvod na `/` s odkazom na `/login`. Trasa konferenčného hostiteľa používa údaje príslušnej konferencie.
+- Jeden backend, jeden admin panel a jedna databáza obsluhujú všetky konferencie. Na Noronetworku Laravel obsluhuje aj verejný úvod konferenčnej subdomény z databázových údajov. Statická stránka univerzity podľa R22/R23 je samostatný variant nasadenia (BO11).
+- Hlavná doména Laravel aplikácie zobrazuje verejný úvod na `/` aj po prihlásení. Navigácia zobrazí odkaz na login alebo pracovné rozhranie. `/index.html` presmeruje na `/` rovnakého hostiteľa.
 - Účastník má účet (e-mail + heslo) a user page (R8). Jedno prihlasovacie okno pre účastníkov aj adminov, presmerovanie podľa roly (R11); kto má obe roly, vyberie si (R17).
 - Všetko v angličtine: kód, databáza, commity, web, e-maily, admin (R10; jazyk e-mailov a faktúr ešte dolaďuje O33). Dokumentácia tímu je v slovenčine.
 
@@ -495,7 +495,7 @@ Odporúčané poradie: `Shared` → `Conferences` → `Auth` → `Workflow` → 
 | BO11 | **Adresa backendu**: main page na `ans2027.ucm.sk` je statická od IT (R22, R23), ale registrácia a `ResolveConferenceFromHost` potrebujú backend na tej istej subdoméne | Implementované podľa subdomény (`/register` na `ansRRRR.<doména>`); s IT dohodnúť proxy alebo samostatnú adresu a spoločnú doménu session cookie (`SESSION_DOMAIN`) | Tím s IT | Pred nasadením |
 | BO12 | **Jazyk a polia formulára**: backend.md R10 chce web v angličtine, `AGENTS.md` slovenské texty a objednávateľ SK/EN; frontendový prototyp má navyše stravovanie a krajinu, nemá tituly ani odvetvie | Backend: texty v `lang/en`, polia podľa sekcie M3; stravovanie nezavedené (O39) | Tím | Pred odovzdaním |
 | BO13 | VS pri dvoch konferenciách v jednom roku: `RR` + poradie v rámci konferencie by dalo rovnaké symboly | Implementovaný spoločný číselný rad pre rovnaké `RR` (`variable_symbol_sequences`) | A s BO1 | S BO1 |
-| BO14 | Overiť na MariaDB a v Dockeri: migrácie, zámky, front `queue:work`, Mailpit | Pripravené 15. 11. 2026: postup v [prepojenie-databazy.md](prepojenie-databazy.md), kontrola `php artisan conferences:db-check` (vrátane zámkov cez druhé spojenie), skript `database/mariadb/create-database.sql`. 13. 12. 2026 na MariaDB 11.8.10 overené migrácie, seed, `db-check` vrátane zámkov a prihlásenie (sekcia 15.0a); opravená dĺžka `status_history.subject_type`. Neoverené: Pest sada na MariaDB, Docker, `queue:work`, Mailpit | A, M12 | Po dodaní prostredia |
+| BO14 | Overiť na MariaDB a v Dockeri: migrácie, zámky, front `queue:work`, Mailpit | Na MariaDB 11.8.10 prešli migrácie, seed, `db-check` vrátane zámkov a prihlásenie (sekcia 15.0a). Kontrola v lokálnom kontajneri potvrdila 274 úspešných testov z 281. Sedem testov importu koliduje s už vytvorenými ANS tabuľkami. Otvorené ostáva overenie cieľového Docker prostredia, `queue:work` a Mailpitu. [Výsledky](prepojenie-databazy.md#5-automatické-testy-na-mariadb) | A, M12 | Po dodaní prostredia |
 | BO15 | Potvrdiť náhradu `spatie/laravel-permission` vlastnou maticou a Filamentu Blade obrazovkami (sekcia 2) | Implementované; dôvod: roly viazané na konferenciu (BR8) a jednotný vzhľad s prototypom | Tím | Pred obhajobou |
 | BO16 | Čiastočná úhrada: posielať e-mail? Sekcia 0 hovorí „čiastočnej s e-mailom“, udalosti v sekcii 8 e-mail neuvádzajú | Implementované podľa US-12: e-mail a faktúra až pri `paid` | Tím | Pred odovzdaním |
 | BO17 | E-mail o úhrade pri zlyhaní faktúry | Implementované: e-mail sa pošle bez prílohy (`InvoiceIssueFailed`) | A, C | — |

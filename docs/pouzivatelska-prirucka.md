@@ -4,7 +4,7 @@ Aktualizované 16. 11. 2026. Funkčné rozhranie používa Laravel; starý HTML 
 
 ## Funkčná aplikácia — aktuálne postupy
 
-Správca poskytne adresu servera aplikácie. Lokálne spustenie je v [README backendu](../backend/README.md). Live Server ani GitHub Pages nie sú funkčnou aplikáciou. Údaje vo funkčnom rozhraní pochádzajú z databázy; skúšobné seed účty existujú len vo vývojovej databáze.
+Funkčná aplikácia je na [Noronetworku](https://ucm.noronetwork.cloud/). Lokálne spustenie je v [README backendu](../backend/README.md). Na ukážkové prechádzanie rolí slúžia [testovacie účty ANS 2027](../README.md#testovacie-účty-ans-2027).
 
 Hlavná adresa aplikácie otvorí verejný úvod aj po prihlásení. Odkaz **Log in** vedie na prihlásenie a odkaz s menom prihláseného používateľa otvorí jeho pracovné rozhranie. Informácie o konkrétnej konferencii a jej registráciu otvoríte na adrese danej konferencie.
 
@@ -202,7 +202,7 @@ Kapitoly 1–11 opisujú statický prototyp. Serverová verzia v priečinku `bac
 
 Jedno okno pre všetkých na `/login`. Účastník skončí vo svojom účte, pracovník v administrácii a kto má obe roly, vyberie si. Po 3 nesprávnych heslách je prihlásenie na 5 minút zablokované (pracovná hodnota, BO2). Zabudnuté heslo obnovíte odkazom *Forgot your password?*.
 
-Pri vývoji s tímovou databázou (od 13. 12. 2026) sú testovacie účty osoby z mock dát, napr. `jana.novakova@example.com` (superadministrátor), `martin.kovac@example.com` (organizátor), `petra.horvathova@example.com` (programový výbor) a `eva.polakova@example.com` (účastník). Heslo nastavuje vývojár (`SEED_USER_PASSWORD`, predvolene `password`); zoznam je v [manuáli databázy](prepojenie-databazy.md).
+Základné účty z importu a ich roly sú v [README aplikácie](../README.md#testovacie-účty-ans-2027). Prihlasovacie údaje poskytuje správca inštalácie.
 
 **Organizátor**
 
@@ -214,4 +214,4 @@ V časti *Submissions* stiahne PDF a zaznamená jednokolové rozhodnutie (prijat
 
 **Superadministrátor**
 
-Vidí všetky konferencie. V časti *Team* priradí účet ako organizátora alebo člena výboru konkrétnej konferencie a organizátorovi môže pridať poverenie na platby. Ak účet s daným e-mailom ešte neexistuje, vyplní aj meno a počiatočné heslo a účet sa vytvorí (od 15. 11. 2026). Prvého superadministrátora a konferenciu zakladá správca servera príkazmi opísanými v `backend/README.md`.
+Vidí všetky konferencie. V časti *Team* priradí účet ako organizátora alebo člena výboru konkrétnej konferencie a organizátorovi môže pridať poverenie na platby. Ak účet s daným e-mailom ešte neexistuje, vyplní aj meno a počiatočné heslo a účet sa vytvorí (od 15. 11. 2026). Nové konferencie a prvého superadministrátora zakladá správca servera cez Artisan. [Postup pre správcu](../backend/README.md#skutočná-inštalácia-bez-seedu)
